@@ -72,7 +72,8 @@ jobs:
           if signed:
               Path("release.keystore").write_bytes(base64.b64decode(encoded))
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write("has_signing=" + ("true" if signed else "false") + "\n")\n              output.write("export_mode=" + ("release" if signed else "debug") + "\n")
+              output.write("has_signing=" + ("true" if signed else "false") + "\n")
+              output.write("export_mode=" + ("release" if signed else "debug") + "\n")
           print("Persistent release signing configured." if signed else "Signing secrets missing: artifact will use the debug signing path.")
           PY
       - name: Export APK
