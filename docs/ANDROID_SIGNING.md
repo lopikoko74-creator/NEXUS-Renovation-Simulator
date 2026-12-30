@@ -30,5 +30,5 @@ For Windows PowerShell, encode the file with:
 - Keep the original keystore forever. Back it up in at least two secure locations.
 - Never commit the keystore, Base64 file, passwords or private key.
 - Do not rotate the key for normal updates. Android will reject an update signed by a different key.
-- The workflow does not claim a signed release exists until all four secrets are present and export succeeds.
+- The workflow uses Godot release export only when all four secrets are present. Without them it creates a debug-signed test artifact and does not publish a tagged release. The keystore password and key-entry password should be identical for this preset.
 - The public certificate fingerprint can be published later after the first real signing key is generated; it cannot be honestly precomputed.
