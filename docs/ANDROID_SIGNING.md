@@ -10,7 +10,7 @@ The Android release workflow reads these GitHub Actions repository secrets:
 | `NEXUS_ANDROID_KEY_PASSWORD` | Key password |
 
 ## Create the key once
-Create the release keystore on a trusted local machine with JDK `keytool`. Keep the resulting file and passwords in a secure password manager and offline backup. Do not upload the raw keystore to GitHub or send it in chat.
+Create the release keystore on a trusted local machine with JDK `keytool`. Use the same password for the keystore and its key entry so Godot can unlock it with its Android export setting. Keep the resulting file and password in a secure password manager and offline backup. Do not upload the raw keystore to GitHub or send it in chat.
 
 Example (run locally; choose and safely store your own passwords):
 ```bash
