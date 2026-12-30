@@ -45,9 +45,9 @@ jobs:
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
       - name: Install Android build tools
-        run: |
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      - name: Configure export preset
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Configure export preset and signing
+        id: signing
         env:
           KEYSTORE_B64: ${{ secrets.NEXUS_ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.NEXUS_ANDROID_KEYSTORE_PASSWORD }}
@@ -59,18 +59,21 @@ jobs:
           from pathlib import Path
           import base64
           template = Path("export_presets.template.cfg").read_text()
-          values = {
-              "@@KEYSTORE_PATH@@": "release.keystore",
-              "@@KEYSTORE_PASSWORD@@": os.environ.get("KEYSTORE_PASSWORD", ""),
-              "@@KEY_ALIAS@@": os.environ.get("KEY_ALIAS", ""),
-              "@@KEY_PASSWORD@@": os.environ.get("KEY_PASSWORD", ""),
+          encoded = os.environ.get("KEYSTORE_B64", "").strip()
+          signed = bool(encoded and os.environ.get("KEYSTORE_PASSWORD") and os.environ.get("KEY_ALIAS") and os.environ.get("KEY_PASSWORD"))
+          replacements = {
+              "@@KEYSTORE_PATH@@": "release.keystore" if signed else "",
+              "@@KEY_ALIAS@@": os.environ.get("KEY_ALIAS", "") if signed else "",
+              "@@KEY_PASSWORD@@": os.environ.get("KEY_PASSWORD", "") if signed else "",
           }
-          for key, value in values.items():
-              template = template.replace(key, value.replace("\\", "\\\\").replace('"', '\\"'))
+          for token, value in replacements.items():
+              template = template.replace(token, value.replace("\\", "\\\\").replace('"', '\\"'))
           Path("export_presets.cfg").write_text(template)
-          encoded = os.environ.get("KEYSTORE_B64", "")
-          if encoded:
+          if signed:
               Path("release.keystore").write_bytes(base64.b64decode(encoded))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write("has_signing=" + ("true" if signed else "false") + "\n")
+          print("Persistent release signing configured." if signed else "Signing secrets missing: artifact will use the debug signing path.")
           PY
       - name: Export APK
         run: |
@@ -85,7 +88,7 @@ jobs:
           path: build/NEXUS-Renovation-Simulator.apk
           if-no-files-found: error
       - name: Publish tagged release
-        if: startsWith(github.ref, 'refs/tags/v') && secrets.NEXUS_ANDROID_KEYSTORE_BASE64 != ''
+        if: startsWith(github.ref, 'refs/tags/v') && steps.signing.outputs.has_signing == 'true'
         uses: softprops/action-gh-release@v2
         with:
           files: build/NEXUS-Renovation-Simulator.apk
