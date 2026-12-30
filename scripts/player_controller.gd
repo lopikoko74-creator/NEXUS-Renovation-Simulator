@@ -1,7 +1,7 @@
 extends CharacterBody3D
 class_name PlayerController
 
-const ToolSystem = preload("res://scripts/tool_system.gd")
+const ToolSystemScript = preload("res://scripts/tool_system.gd")
 const WALK_SPEED := 3.2
 const LOOK_SENSITIVITY := 0.0025
 const WORK_DISTANCE := 3.2
@@ -40,7 +40,7 @@ func set_move_vector(value: Vector2) -> void:
 	mobile_move = value.limit_length(1.0)
 
 func select_tool(index: int) -> void:
-	selected_tool = clampi(index, 0, ToolSystem.count() - 1)
+	selected_tool = clampi(index, 0, ToolSystemScript.count() - 1)
 	_update_hud()
 
 func _physics_process(_delta: float) -> void:
@@ -80,7 +80,7 @@ func work() -> void:
 		return
 	var target := ray.get_collider()
 	if target is DemolitionSurface:
-		var tool: Dictionary = ToolSystem.get_tool(selected_tool)
+		var tool: Dictionary = ToolSystemScript.get_tool(selected_tool)
 		var result: Dictionary = target.apply_work(String(tool.id), float(tool.power))
 		message = String(result.message)
 	else:
