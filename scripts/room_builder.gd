@@ -1,7 +1,7 @@
 extends Node3D
 class_name RoomBuilder
 
-const DemolitionSurface = preload("res://scripts/demolition_surface.gd")
+const DemolitionSurfaceScript = preload("res://scripts/demolition_surface.gd")
 const ROOM_WIDTH := 5.2
 const ROOM_DEPTH := 5.8
 const ROOM_HEIGHT := 2.75
@@ -16,7 +16,7 @@ func build(parent: Node3D) -> void:
 	_make_window(parent)
 
 func _make_wall(parent: Node3D, label: String, size: Vector3, pos: Vector3, normal: Vector3) -> void:
-	var surface := DemolitionSurface.new()
+	var surface := DemolitionSurfaceScript.new()
 	surface.name = label.replace(" ", "")
 	surface.wall_size = size
 	surface.wall_color = Color(0.58, 0.49, 0.39)
