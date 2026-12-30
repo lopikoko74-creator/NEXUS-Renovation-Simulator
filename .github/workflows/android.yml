@@ -1,0 +1,92 @@
+name: Android Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate Godot project
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.4.1
+          use-dotnet: false
+          include-templates: true
+      - name: Validate project
+        run: godot --headless --path . --editor --quit
+
+  android:
+    name: Export Android APK
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.4.1
+          use-dotnet: false
+          include-templates: true
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android build tools
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Configure export preset
+        env:
+          KEYSTORE_B64: ${{ secrets.NEXUS_ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.NEXUS_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.NEXUS_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.NEXUS_ANDROID_KEY_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import base64
+          template = Path("export_presets.template.cfg").read_text()
+          values = {
+              "@@KEYSTORE_PATH@@": "release.keystore",
+              "@@KEYSTORE_PASSWORD@@": os.environ.get("KEYSTORE_PASSWORD", ""),
+              "@@KEY_ALIAS@@": os.environ.get("KEY_ALIAS", ""),
+              "@@KEY_PASSWORD@@": os.environ.get("KEY_PASSWORD", ""),
+          }
+          for key, value in values.items():
+              template = template.replace(key, value.replace("\\", "\\\\").replace('"', '\\"'))
+          Path("export_presets.cfg").write_text(template)
+          encoded = os.environ.get("KEYSTORE_B64", "")
+          if encoded:
+              Path("release.keystore").write_bytes(base64.b64decode(encoded))
+          PY
+      - name: Export APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/NEXUS-Renovation-Simulator.apk
+      - name: Verify APK exists
+        run: test -s build/NEXUS-Renovation-Simulator.apk
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-renovation-android-${{ github.sha }}
+          path: build/NEXUS-Renovation-Simulator.apk
+          if-no-files-found: error
+      - name: Publish tagged release
+        if: startsWith(github.ref, 'refs/tags/v') && secrets.NEXUS_ANDROID_KEYSTORE_BASE64 != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/NEXUS-Renovation-Simulator.apk
+          generate_release_notes: true
