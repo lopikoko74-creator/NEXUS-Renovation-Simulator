@@ -14,7 +14,7 @@ Godot 4.4.1, GDScript, Compatibility renderer. The Compatibility renderer is sel
 ## Demolition model
 Each demolition surface contains an ordered list of layers. A tool applies power to the active layer. Correct tools are more efficient; incorrect tools still work slowly, representing poor tool choice. Removing a layer reveals the next layer. Once all layers are removed, the surface collision is disabled.
 
-The current prototype uses coarse layer health values. Later versions must model area-based damage, debris, dust, material thickness, moisture, curing and finish quality.
+The current prototype uses coarse layer health values. After wallpaper, plaster and brick demolition, the wall advances through primer, plaster, putty, sanding and paint. Each finish stage requires its matching tool and consumes one inventory item on first contact. This is a whole-surface prototype model; later versions must model area-based damage, material thickness, moisture, curing, drying, debris, dust and finish quality.
 
 ## Performance
 - Prefer static geometry and shared materials for repeated room elements.
