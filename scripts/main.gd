@@ -1,23 +1,23 @@
 extends Node3D
 
-const PlayerController = preload("res://scripts/player_controller.gd")
-const MobileHUD = preload("res://scripts/mobile_hud.gd")
-const RoomBuilder = preload("res://scripts/room_builder.gd")
+const PlayerControllerScript = preload("res://scripts/player_controller.gd")
+const MobileHUDScript = preload("res://scripts/mobile_hud.gd")
+const RoomBuilderScript = preload("res://scripts/room_builder.gd")
 
 var player: PlayerController
 var hud: MobileHUD
 
 func _ready() -> void:
 	_build_environment()
-	var room := RoomBuilder.new()
+	var room := RoomBuilderScript.new()
 	room.name = "Apartment"
 	add_child(room)
 	room.build(self)
-	player = PlayerController.new()
+	player = PlayerControllerScript.new()
 	player.name = "Player"
 	add_child(player)
 	player.global_position = Vector3(0.0, 0.1, 2.4)
-	hud = MobileHUD.new()
+	hud = MobileHUDScript.new()
 	hud.name = "MobileHUD"
 	add_child(hud)
 	hud.bind_player(player)
