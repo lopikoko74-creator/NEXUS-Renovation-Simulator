@@ -1,0 +1,14 @@
+.godot/
+.import/
+.export/
+build/
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.base64
+*.env
+.DS_Store
+Thumbs.db
