@@ -35,8 +35,8 @@ func _build_ui() -> void:
 	tool_label.text = "Инструмент: Шпатель"
 	root.add_child(tool_label)
 	var pad := ColorRect.new()
-	pad.position = Vector2(30, -190)
 	pad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	pad.position = Vector2(30, -190)
 	pad.size = Vector2(170, 150)
 	pad.color = Color(0.1, 0.12, 0.15, 0.38)
 	pad.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -55,11 +55,13 @@ func _build_ui() -> void:
 	look_area = look
 	var action := _make_button("РАБОТАТЬ", Vector2(-190, -190), Vector2(160, 76))
 	action.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	action.position = Vector2(-190, -190)
 	action.pressed.connect(_on_work)
 	root.add_child(action)
 	for i in range(ToolSystem.count()):
 		var button := _make_button(str(i + 1), Vector2(-190 - i * 58, 22), Vector2(50, 48))
 		button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		button.position = Vector2(-24 - i * 48, 22)
 		button.pressed.connect(_on_select_tool.bind(i))
 		root.add_child(button)
 
