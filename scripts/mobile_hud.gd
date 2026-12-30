@@ -10,7 +10,7 @@ var look_area: Control
 var move_origin := Vector2.ZERO
 var move_touch := -1
 var look_touch := -1
-var look_last := Vector2.ZERO
+var look_last := Vector2.ZERO\nvar tool_buttons: Array[Button] = []
 
 func _ready() -> void:
 	_build_ui()
