@@ -1,7 +1,7 @@
 extends CanvasLayer
 class_name MobileHUD
 
-const ToolSystem = preload("res://scripts/tool_system.gd")
+const ToolSystemScript = preload("res://scripts/tool_system.gd")
 var player: PlayerController
 var status_label: Label
 var tool_label: Label
@@ -59,7 +59,7 @@ func _build_ui() -> void:
 	action.position = Vector2(-190, -190)
 	action.pressed.connect(_on_work)
 	root.add_child(action)
-	for i in range(ToolSystem.count()):
+	for i in range(ToolSystemScript.count()):
 		var button := _make_button(str(i + 1), Vector2(-190 - i * 58, 22), Vector2(50, 48))
 		button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 		button.position = Vector2(-66 - i * 48, 22)
@@ -103,7 +103,7 @@ func _on_work() -> void:
 func _on_select_tool(index: int) -> void:
 	if player:
 		player.select_tool(index)
-		set_status("Инструмент выбран.", String(ToolSystem.get_tool(index).name))
+		set_status("Инструмент выбран.", String(ToolSystemScript.get_tool(index).name))
 
 func set_status(message: String, tool_name: String) -> void:
 	if status_label:
