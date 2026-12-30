@@ -61,7 +61,7 @@ func _build_ui() -> void:
 	for i in range(ToolSystem.count()):
 		var button := _make_button(str(i + 1), Vector2(-190 - i * 58, 22), Vector2(50, 48))
 		button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		button.position = Vector2(-24 - i * 48, 22)
+		button.position = Vector2(-66 - i * 48, 22)
 		button.pressed.connect(_on_select_tool.bind(i))
 		root.add_child(button)
 
