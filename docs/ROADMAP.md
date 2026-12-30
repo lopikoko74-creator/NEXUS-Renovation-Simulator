@@ -4,7 +4,7 @@
 - [x] Godot project and first-person scene bootstrap
 - [x] Procedural apartment room shell
 - [x] Layered demolition surface model
-- [x] Three starter tools with different effectiveness
+- [x] Three starter tools with different effectiveness\n- [x] Local save/load foundation for money, inventory, tasks and apartment data\n- [x] Material catalog with coverage, cost and waste estimation
 - [x] Desktop controls and touch HUD foundation
 - [x] Android CI export pipeline
 - [ ] Run Godot headless validation in CI
