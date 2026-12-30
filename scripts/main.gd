@@ -4,8 +4,8 @@ const PlayerController = preload("res://scripts/player_controller.gd")
 const MobileHUD = preload("res://scripts/mobile_hud.gd")
 const RoomBuilder = preload("res://scripts/room_builder.gd")
 
-var player: CharacterBody3D
-var hud: CanvasLayer
+var player: PlayerController
+var hud: MobileHUD
 
 func _ready() -> void:
 	_build_environment()
