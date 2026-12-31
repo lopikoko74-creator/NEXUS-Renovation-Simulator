@@ -27,8 +27,10 @@ jobs:
           version: 4.4.1
           use-dotnet: false
           include-templates: true
-      - name: Validate project
-        run: godot --headless --path . --editor --quit
+      - name: Validate project and import resources
+        run: |
+          godot --headless --path . --editor --quit
+          godot --headless --path . --quit
 
   android:
     name: Export Android APK
@@ -65,11 +67,29 @@ jobs:
           KEY_ALIAS: ${{ secrets.NEXUS_ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.NEXUS_ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android"
+          DEBUG_KEYSTORE="$HOME/.android/debug.keystore"
+          if [ ! -f "$DEBUG_KEYSTORE" ]; then
+            keytool -genkeypair -v \
+              -keystore "$DEBUG_KEYSTORE" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US" \
+              -keyalg RSA -keysize 2048 -validity 10000
+          fi
           python3 - <<'PY'
           import os
           from pathlib import Path
           import base64
+
           template = Path("export_presets.template.cfg").read_text()
+          debug_keystore = str(Path.home() / ".android" / "debug.keystore")
+          template = template.replace('keystore/debug=""', f'keystore/debug="{debug_keystore}"')
+          template = template.replace('keystore/debug_user=""', 'keystore/debug_user="androiddebugkey"')
+          template = template.replace('keystore/debug_password=""', 'keystore/debug_password="android"')
+
           encoded = os.environ.get("KEYSTORE_B64", "").strip()
           signed = bool(encoded and os.environ.get("KEYSTORE_PASSWORD") and os.environ.get("KEY_ALIAS") and os.environ.get("KEY_PASSWORD"))
           replacements = {
@@ -85,12 +105,13 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write("has_signing=" + ("true" if signed else "false") + "\n")
               output.write("export_mode=" + ("release" if signed else "debug") + "\n")
-          print("Persistent release signing configured." if signed else "Signing secrets missing: artifact will use the debug signing path.")
+          print("Persistent release signing configured." if signed else "Debug keystore generated; artifact will use debug signing.")
           PY
       - name: Export APK
         env:
           EXPORT_MODE: ${{ steps.signing.outputs.export_mode }}
         run: |
+          set -euo pipefail
           mkdir -p build
           if [ "$EXPORT_MODE" = "release" ]; then
             godot --headless --path . --export-release "Android" build/NEXUS-Renovation-Simulator.apk
@@ -98,7 +119,10 @@ jobs:
             godot --headless --path . --export-debug "Android" build/NEXUS-Renovation-Simulator.apk
           fi
       - name: Verify APK exists
-        run: test -s build/NEXUS-Renovation-Simulator.apk
+        run: |
+          test -s build/NEXUS-Renovation-Simulator.apk
+          file build/NEXUS-Renovation-Simulator.apk
+          ls -lh build/NEXUS-Renovation-Simulator.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
