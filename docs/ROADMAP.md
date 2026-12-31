@@ -11,15 +11,20 @@
 - [x] Tool-specific finishing stages and material consumption
 - [x] Desktop controls and touch HUD foundation
 - [x] Android CI export pipeline
-- [ ] Run Godot headless validation in CI
-- [ ] Verify Android export on a successful Actions run and inspect APK on device
+- [x] Run Godot headless validation in CI
+- [x] Verify Android export on a successful Actions run and inspect APK artifact
+- [x] Minecraft-inspired mobile hotbar HUD with selected-slot feedback
+- [x] Procedural surface textures for walls, floor and ceiling
+- [x] First-person procedural models and use animations for all eight tools
+- [x] Hold-to-work interaction with visible surface marks and rotary-hammer impact marks
+- [x] Window opening with a simple exterior city view
 
 ## Milestone 0.2 — renovation loop
 - [x] Integrate MIT Home Builder editor addon for measured walls, floors, openings, stairs, roofs and resize gizmos
 - [ ] Connect generated construction geometry to NEXUS demolition/material systems and player-facing apartment editing with undo/redo
 - [ ] Separate demolition objects: wallpaper, skirting, doors, tile and flooring
 - [ ] Tool wear, durability, consumables and inventory
-- [ ] Dust, debris, sound and impact feedback
+- [ ] Physically continuous tool strokes, material displacement depth and dust/debris/sound feedback
 - [ ] Save/load apartment state
 
 ## Milestone 0.3 — construction

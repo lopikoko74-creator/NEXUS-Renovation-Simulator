@@ -134,7 +134,7 @@ func _input(event: InputEvent) -> void:
 		if event.pressed and move_pad and move_pad.get_global_rect().has_point(event.position):
 			move_touch = event.index
 			move_origin = event.position
-		elif event.pressed and look_area and look_area.get_global_rect().has_point(event.position):
+		elif event.pressed and look_area and look_area.get_global_rect().has_point(event.position) and not action_button.get_global_rect().has_point(event.position) and not hotbar.get_global_rect().has_point(event.position):
 			look_touch = event.index
 			look_last = event.position
 		elif not event.pressed:

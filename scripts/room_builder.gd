@@ -82,7 +82,6 @@ func _make_outdoor_view(parent: Node3D) -> void:
 	var ground_mesh := PlaneMesh.new()
 	ground_mesh.size = Vector2(42, 42)
 	ground.mesh = ground_mesh
-	ground.rotation_degrees.x = -90
 	ground.position = Vector3(0, -0.25, -5)
 	var ground_mat := StandardMaterial3D.new()
 	ground_mat.albedo_color = Color(0.27, 0.34, 0.27)

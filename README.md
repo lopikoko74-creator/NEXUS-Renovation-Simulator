@@ -5,7 +5,9 @@ A first-person, mobile-first apartment renovation simulator built with Godot 4.
 ## Current foundation
 - Procedural apartment shell and layered wall surfaces.
 - First-person movement and camera look.
-- Touch HUD with movement pad, look zone, tool selector and action button.
+- Minecraft-inspired touch hotbar, movement pad, look zone and hold-to-work button.
+- Procedural surface textures, visible work marks, eight first-person tool models and use animations.
+- Window opening with a generated exterior city view.
 - Tool-driven demolition with layer-by-layer material changes.
 - Starter tool set: pry bar, hammer and rotary hammer.
 - Android export preset and GitHub Actions pipeline.
@@ -28,7 +30,7 @@ For local editor use, run `bash tools/sync_open_source.sh` once before opening t
 1. Open this folder in Godot 4.4.1.
 2. Run `scenes/main.tscn`.
 3. Desktop: WASD to move, mouse to look, left click to use the selected tool.
-4. Android: left touch pad to move, drag the right side to look, tap the action button to work.
+4. Android: left touch pad to move, drag the right side to look, hold the work button to apply a tool stroke.
 
 ## Android signing
 The workflow supports a persistent release keystore through GitHub Actions secrets:

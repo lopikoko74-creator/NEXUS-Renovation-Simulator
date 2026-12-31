@@ -134,8 +134,8 @@ func _add_work_mark(tool_id: String, point: Vector3, stage_before: int) -> void:
 	material.roughness = 1.0
 	mark.material_override = material
 	mark.position = point + surface_normal.normalized() * 0.096
-	mark.look_at(mark.position + surface_normal.normalized(), Vector3.UP)
 	add_child(mark)
+	mark.look_at(mark.global_position + global_transform.basis * surface_normal.normalized(), Vector3.UP)
 	if stroke_marks > 180:
 		var old := get_node_or_null("WorkMark_" + str(stroke_marks - 180))
 		if old:
