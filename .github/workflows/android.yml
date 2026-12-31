@@ -18,57 +18,71 @@ concurrency:
 jobs:
   validate:
     name: Validate Godot project
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - name: Install Godot
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.4.1 and export templates
         uses: chickensoft-games/setup-godot@v2
         with:
           version: 4.4.1
           use-dotnet: false
           include-templates: true
-      - name: Validate project and import resources
+
+      - name: Import and validate project
+        shell: bash
         run: |
-          godot --headless --path . --editor --quit
-          godot --headless --path . --quit
+          set -euxo pipefail
+          godot --version
+          godot --headless --editor --path . --quit --verbose
+          godot --headless --path . --quit --verbose
 
   android:
     name: Export Android APK
     needs: validate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - name: Install Godot
-        uses: chickensoft-games/setup-godot@v2
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
         with:
-          version: 4.4.1
-          use-dotnet: false
-          include-templates: true
-      - name: Install Android SDK packages
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK packages required by Godot 4.4
+        shell: bash
         run: |
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then
-            SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print -quit)"
-          fi
-          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
-            echo "Android SDK command-line tools were not found under $SDK_ROOT"
-            find "$SDK_ROOT" -maxdepth 4 -type f -name sdkmanager -print || true
-            exit 1
-          fi
-          export PATH="$(dirname "$SDKMANAGER"):$SDK_ROOT/platform-tools:$PATH"
+          set -euxo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-          yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
+          yes | sdkmanager --licenses
+          sdkmanager --sdk_root="$SDK_ROOT" --install \
             "cmdline-tools;latest" \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0" \
             "cmake;3.10.2.4988404" \
             "ndk;23.2.8568313"
+          test -x "$SDK_ROOT/platform-tools/adb"
+          test -x "$SDK_ROOT/build-tools/35.0.0/aapt"
+
+      - name: Install Godot 4.4.1 and Android export templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.4.1
+          use-dotnet: false
+          include-templates: true
+
       - name: Configure export preset and signing
         id: signing
+        shell: bash
         env:
           KEYSTORE_B64: ${{ secrets.NEXUS_ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.NEXUS_ANDROID_KEYSTORE_PASSWORD }}
@@ -87,16 +101,17 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US" \
               -keyalg RSA -keysize 2048 -validity 10000
           fi
+
           python3 - <<'PY'
+          import base64
           import os
           from pathlib import Path
-          import base64
 
-          template = Path("export_presets.template.cfg").read_text()
+          preset = Path("export_presets.template.cfg").read_text()
           debug_keystore = str(Path.home() / ".android" / "debug.keystore")
-          template = template.replace('keystore/debug=""', f'keystore/debug="{debug_keystore}"')
-          template = template.replace('keystore/debug_user=""', 'keystore/debug_user="androiddebugkey"')
-          template = template.replace('keystore/debug_password=""', 'keystore/debug_password="android"')
+          preset = preset.replace('keystore/debug=""', f'keystore/debug="{debug_keystore}"')
+          preset = preset.replace('keystore/debug_user=""', 'keystore/debug_user="androiddebugkey"')
+          preset = preset.replace('keystore/debug_password=""', 'keystore/debug_password="android"')
 
           encoded = os.environ.get("KEYSTORE_B64", "").strip()
           signed = bool(encoded and os.environ.get("KEYSTORE_PASSWORD") and os.environ.get("KEY_ALIAS") and os.environ.get("KEY_PASSWORD"))
@@ -106,55 +121,76 @@ jobs:
               "@@KEY_PASSWORD@@": os.environ.get("KEY_PASSWORD", "") if signed else "",
           }
           for token, value in replacements.items():
-              template = template.replace(token, value.replace("\\", "\\\\").replace('"', '\\"'))
-          Path("export_presets.cfg").write_text(template)
+              preset = preset.replace(token, value.replace("\\", "\\\\").replace('"', '\\"'))
+          Path("export_presets.cfg").write_text(preset)
           if signed:
               Path("release.keystore").write_bytes(base64.b64decode(encoded))
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write("has_signing=" + ("true" if signed else "false") + "\n")
-              output.write("export_mode=" + ("release" if signed else "debug") + "\n")
-          print("Persistent release signing configured." if signed else "Debug keystore generated; artifact will use debug signing.")
+              output.write("has_signing=" + ("true" if signed else "false") + "\\n")
+              output.write("export_mode=" + ("release" if signed else "debug") + "\\n")
+          print("Persistent release signing configured." if signed else "Debug signing configured; this APK is for testing only.")
           PY
-      - name: Configure Android paths in Godot editor settings
+
+      - name: Configure Android SDK paths in Godot
         shell: bash
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
-          JAVA_BIN="$(readlink -f "$(command -v java)")"
-          JAVA_ROOT="$(dirname "$(dirname "$JAVA_BIN")")"
+          JAVA_ROOT="$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")"
           test -x "$SDK_ROOT/platform-tools/adb"
           test -x "$JAVA_ROOT/bin/java"
           mkdir -p "$HOME/.config/godot"
-          SETTINGS="$HOME/.config/godot/editor_settings-4.4.tres"
-          cat > "$SETTINGS" <<EOF
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
           [resource]
           export/android/android_sdk_path = "$SDK_ROOT"
           export/android/java_sdk_path = "$JAVA_ROOT"
           EOF
           echo "Godot Android SDK: $SDK_ROOT"
           echo "Godot Java SDK: $JAVA_ROOT"
-          godot --headless --path . --editor --quit --verbose
-        env:
-          EXPORT_MODE: ${{ steps.signing.outputs.export_mode }}
+
+      - name: Import project with Android toolchain configured
+        shell: bash
         run: |
-          set -euo pipefail
+          set -euxo pipefail
+          godot --version
+          godot --headless --editor --path . --quit --verbose
+
+      - name: Export debug APK
+        if: steps.signing.outputs.export_mode == 'debug'
+        shell: bash
+        run: |
+          set -euxo pipefail
           mkdir -p build
-          if [ "$EXPORT_MODE" = "release" ]; then
-            godot --headless --path . --export-release "Android" build/NEXUS-Renovation-Simulator.apk
-          else
-            godot --headless --path . --export-debug "Android" build/NEXUS-Renovation-Simulator.apk
-          fi
-      - name: Verify APK exists
+          godot --headless --path . --export-debug "Android" build/NEXUS-Renovation-Simulator.apk --verbose
+
+      - name: Export signed release APK
+        if: steps.signing.outputs.export_mode == 'release'
+        shell: bash
         run: |
-          test -s build/NEXUS-Renovation-Simulator.apk
-          file build/NEXUS-Renovation-Simulator.apk
-          ls -lh build/NEXUS-Renovation-Simulator.apk
+          set -euxo pipefail
+          mkdir -p build
+          godot --headless --path . --export-release "Android" build/NEXUS-Renovation-Simulator.apk --verbose
+
+      - name: Verify APK and signature
+        shell: bash
+        run: |
+          set -euxo pipefail
+          APK="build/NEXUS-Renovation-Simulator.apk"
+          test -s "$APK"
+          file "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep "package: name="
+          sha256sum "$APK"
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: nexus-renovation-android-${{ github.sha }}
           path: build/NEXUS-Renovation-Simulator.apk
           if-no-files-found: error
+
       - name: Publish tagged release
         if: startsWith(github.ref, 'refs/tags/v') && steps.signing.outputs.has_signing == 'true'
         uses: softprops/action-gh-release@v2
