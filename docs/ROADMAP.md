@@ -4,14 +4,19 @@
 - [x] Godot project and first-person scene bootstrap
 - [x] Procedural apartment room shell
 - [x] Layered demolition surface model
-- [x] Three starter tools with different effectiveness\n- [x] Local save/load foundation for money, inventory, tasks and apartment data\n- [x] Material catalog with coverage, cost and waste estimation\n- [x] First full wall workflow: wallpaper removal → plaster/brick demolition → primer → plaster → putty → sanding → paint\n- [x] Tool-specific finishing stages and material consumption
+- [x] Three starter tools with different effectiveness
+- [x] Local save/load foundation for money, inventory, tasks and apartment data
+- [x] Material catalog with coverage, cost and waste estimation
+- [x] First full wall workflow: wallpaper removal → plaster/brick demolition → primer → plaster → putty → sanding → paint
+- [x] Tool-specific finishing stages and material consumption
 - [x] Desktop controls and touch HUD foundation
 - [x] Android CI export pipeline
 - [ ] Run Godot headless validation in CI
 - [ ] Verify Android export on a successful Actions run and inspect APK on device
 
 ## Milestone 0.2 — renovation loop
-- [x] Integrate MIT Home Builder editor addon for measured walls, floors, openings, stairs, roofs and resize gizmos\n- [ ] Connect generated construction geometry to NEXUS demolition/material systems and player-facing apartment editing with undo/redo
+- [x] Integrate MIT Home Builder editor addon for measured walls, floors, openings, stairs, roofs and resize gizmos
+- [ ] Connect generated construction geometry to NEXUS demolition/material systems and player-facing apartment editing with undo/redo
 - [ ] Separate demolition objects: wallpaper, skirting, doors, tile and flooring
 - [ ] Tool wear, durability, consumables and inventory
 - [ ] Dust, debris, sound and impact feedback
