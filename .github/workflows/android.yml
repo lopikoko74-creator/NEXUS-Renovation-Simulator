@@ -23,6 +23,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Assemble pinned open-source components
+        shell: bash
+        run: |
+          set -euxo pipefail
+          bash tools/sync_open_source.sh
+          test -f addons/home_builder/plugin.cfg
+          test -f third_party/licenses/home-builder-MIT-LICENSE.txt
+
       - name: Install Godot 4.4.1 and export templates
         uses: chickensoft-games/setup-godot@v2
         with:
@@ -45,6 +53,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Assemble pinned open-source components
+        shell: bash
+        run: |
+          set -euxo pipefail
+          bash tools/sync_open_source.sh
+          test -f addons/home_builder/plugin.cfg
+          test -f third_party/licenses/home-builder-MIT-LICENSE.txt
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
