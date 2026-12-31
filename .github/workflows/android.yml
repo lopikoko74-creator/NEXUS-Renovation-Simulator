@@ -62,7 +62,9 @@ jobs:
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          set +o pipefail
           yes | sdkmanager --licenses
+          set -o pipefail
           sdkmanager --sdk_root="$SDK_ROOT" --install \
             "cmdline-tools;latest" \
             "platform-tools" \
@@ -126,8 +128,8 @@ jobs:
           if signed:
               Path("release.keystore").write_bytes(base64.b64decode(encoded))
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write("has_signing=" + ("true" if signed else "false") + "\\n")
-              output.write("export_mode=" + ("release" if signed else "debug") + "\\n")
+              output.write("has_signing=" + ("true" if signed else "false") + "\n")
+              output.write("export_mode=" + ("release" if signed else "debug") + "\n")
           print("Persistent release signing configured." if signed else "Debug signing configured; this APK is for testing only.")
           PY
 
@@ -163,7 +165,7 @@ jobs:
         run: |
           set -euxo pipefail
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/NEXUS-Renovation-Simulator.apk --verbose
+          godot --headless --verbose --path . --export-debug "Android" build/NEXUS-Renovation-Simulator.apk
 
       - name: Export signed release APK
         if: steps.signing.outputs.export_mode == 'release'
@@ -171,7 +173,7 @@ jobs:
         run: |
           set -euxo pipefail
           mkdir -p build
-          godot --headless --path . --export-release "Android" build/NEXUS-Renovation-Simulator.apk --verbose
+          godot --headless --verbose --path . --export-release "Android" build/NEXUS-Renovation-Simulator.apk
 
       - name: Verify APK and signature
         shell: bash
