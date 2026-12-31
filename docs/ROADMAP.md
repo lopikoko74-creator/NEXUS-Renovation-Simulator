@@ -11,7 +11,7 @@
 - [ ] Verify Android export on a successful Actions run and inspect APK on device
 
 ## Milestone 0.2 — renovation loop
-- [ ] Room editor with dimensions, walls, openings and undo/redo
+- [x] Integrate MIT Home Builder editor addon for measured walls, floors, openings, stairs, roofs and resize gizmos\n- [ ] Connect generated construction geometry to NEXUS demolition/material systems and player-facing apartment editing with undo/redo
 - [ ] Separate demolition objects: wallpaper, skirting, doors, tile and flooring
 - [ ] Tool wear, durability, consumables and inventory
 - [ ] Dust, debris, sound and impact feedback
