@@ -57,8 +57,16 @@ jobs:
             exit 1
           fi
           export PATH="$(dirname "$SDKMANAGER"):$SDK_ROOT/platform-tools:$PATH"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
           yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
+            "cmdline-tools;latest" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "cmake;3.10.2.4988404" \
+            "ndk;23.2.8568313"
       - name: Configure export preset and signing
         id: signing
         env:
@@ -107,7 +115,25 @@ jobs:
               output.write("export_mode=" + ("release" if signed else "debug") + "\n")
           print("Persistent release signing configured." if signed else "Debug keystore generated; artifact will use debug signing.")
           PY
-      - name: Export APK
+      - name: Configure Android paths in Godot editor settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          JAVA_BIN="$(readlink -f "$(command -v java)")"
+          JAVA_ROOT="$(dirname "$(dirname "$JAVA_BIN")")"
+          test -x "$SDK_ROOT/platform-tools/adb"
+          test -x "$JAVA_ROOT/bin/java"
+          mkdir -p "$HOME/.config/godot"
+          SETTINGS="$HOME/.config/godot/editor_settings-4.4.tres"
+          cat > "$SETTINGS" <<EOF
+          [resource]
+          export/android/android_sdk_path = "$SDK_ROOT"
+          export/android/java_sdk_path = "$JAVA_ROOT"
+          EOF
+          echo "Godot Android SDK: $SDK_ROOT"
+          echo "Godot Java SDK: $JAVA_ROOT"
+          godot --headless --path . --editor --quit --verbose
         env:
           EXPORT_MODE: ${{ steps.signing.outputs.export_mode }}
         run: |
