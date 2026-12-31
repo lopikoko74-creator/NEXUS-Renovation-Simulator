@@ -13,6 +13,12 @@ A first-person, mobile-first apartment renovation simulator built with Godot 4.
 
 This repository is the playable foundation, not a claim that the full simulator is finished. The roadmap tracks the remaining systems.
 
+## Open-source assembly
+
+The project now integrates the MIT-licensed [Home Builder](https://github.com/wikicode96/home-builder) Godot 4 editor addon for authoring floors, walls, doors, windows, stairs, roofs and baked room geometry. Its upstream revision is pinned and assembled by `bash tools/sync_open_source.sh` before CI validation and Android export. See [third-party component manifest](third_party/OPEN_SOURCE_COMPONENTS.md) for the exact revision, license and other evaluated modules.
+
+For local editor use, run `bash tools/sync_open_source.sh` once before opening the project in Godot. The addon is an editor construction tool; the mobile game runtime remains separate.
+
 ## Requirements
 - Godot 4.4.1 Standard (GDScript).
 - Android export templates and Android SDK for local APK export.
