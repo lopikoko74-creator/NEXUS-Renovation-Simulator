@@ -13,7 +13,7 @@ var inventory: Dictionary = {
 	"primer_can": 2,
 	"putty_bag": 5,
 	"sandpaper": 20,
-\t"paint_can": 2,
+	"paint_can": 2,
 	"tile_box": 3,
 	"laminate_pack": 4,
 	"scraper_blade": 6
