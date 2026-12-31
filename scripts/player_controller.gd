@@ -2,6 +2,7 @@ extends CharacterBody3D
 class_name PlayerController
 
 const ToolSystemScript = preload("res://scripts/tool_system.gd")
+const ToolVisualScript = preload("res://scripts/tool_visual.gd")
 const WALK_SPEED := 3.2
 const LOOK_SENSITIVITY := 0.0025
 const WORK_DISTANCE := 3.2
@@ -13,6 +14,9 @@ var mobile_move := Vector2.ZERO
 var selected_tool := 0
 var pitch := 0.0
 var message := "Осмотрите стены и выберите инструмент."
+var working := false
+var work_clock := 0.0
+var tool_visual: ToolVisual
 
 func _ready() -> void:
 	collision_layer = 1
@@ -32,6 +36,9 @@ func _ready() -> void:
 	ray.target_position = Vector3(0, 0, -WORK_DISTANCE)
 	ray.enabled = true
 	camera.add_child(ray)
+	tool_visual = ToolVisualScript.new()
+	camera.add_child(tool_visual)
+	tool_visual.setup(String(ToolSystemScript.get_tool(selected_tool).id))
 
 func set_hud(value: CanvasLayer) -> void:
 	hud = value
@@ -41,9 +48,23 @@ func set_move_vector(value: Vector2) -> void:
 
 func select_tool(index: int) -> void:
 	selected_tool = clampi(index, 0, ToolSystemScript.count() - 1)
+	if tool_visual:
+		tool_visual.setup(String(ToolSystemScript.get_tool(selected_tool).id))
 	_update_hud()
 
-func _physics_process(_delta: float) -> void:
+func set_working(value: bool) -> void:
+	working = value
+	if not value:
+		work_clock = 0.0
+
+func _process(delta: float) -> void:
+	if working:
+		work_clock -= delta
+		if work_clock <= 0.0:
+			work()
+			work_clock = 0.115
+
+func _physics_process(delta: float) -> void:
 	var input_vector := mobile_move
 	if not OS.has_feature("mobile"):
 		input_vector = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -51,7 +72,7 @@ func _physics_process(_delta: float) -> void:
 	velocity.x = direction.x * WALK_SPEED
 	velocity.z = direction.z * WALK_SPEED
 	if not is_on_floor():
-		velocity.y -= 18.0 * get_physics_process_delta_time()
+		velocity.y -= 18.0 * delta
 	else:
 		velocity.y = -0.1
 	move_and_slide()
@@ -66,11 +87,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		look_delta(event.relative)
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not OS.has_feature("mobile"):
-		if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			else:
+				set_working(true)
 		else:
-			work()
+			set_working(false)
 
 func work() -> void:
 	ray.force_raycast_update()
@@ -81,12 +105,15 @@ func work() -> void:
 	var target := ray.get_collider()
 	if target is DemolitionSurface:
 		var tool: Dictionary = ToolSystemScript.get_tool(selected_tool)
-		var result: Dictionary = target.apply_work(String(tool.id), float(tool.power))
+		var local_point: Vector3 = target.to_local(ray.get_collision_point())
+		var result: Dictionary = target.apply_work_at(String(tool.id), float(tool.power) * 0.115, local_point)
 		message = String(result.message)
+		if tool_visual:
+			tool_visual.play_use()
 	else:
-		message = "Этот объект пока нельзя демонтировать."
+		message = "Этот объект пока нельзя обрабатывать."
 	_update_hud()
 
 func _update_hud() -> void:
 	if hud and hud.has_method("set_status"):
-		hud.set_status(message, String(ToolSystem.get_tool(selected_tool).name))
+		hud.set_status(message, String(ToolSystemScript.get_tool(selected_tool).name))
