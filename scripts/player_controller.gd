@@ -17,6 +17,8 @@ var message := "Осмотрите стены и выберите инструм
 var working := false
 var work_clock := 0.0
 var tool_visual: ToolVisual
+var active_surface: DemolitionSurface
+var active_stroke_tool := ""
 
 func _ready() -> void:
 	collision_layer = 1
@@ -47,6 +49,7 @@ func set_move_vector(value: Vector2) -> void:
 	mobile_move = value.limit_length(1.0)
 
 func select_tool(index: int) -> void:
+	_end_active_stroke()
 	selected_tool = clampi(index, 0, ToolSystemScript.count() - 1)
 	if tool_visual:
 		tool_visual.setup(String(ToolSystemScript.get_tool(selected_tool).id))
@@ -56,6 +59,13 @@ func set_working(value: bool) -> void:
 	working = value
 	if not value:
 		work_clock = 0.0
+		_end_active_stroke()
+
+func _end_active_stroke() -> void:
+	if is_instance_valid(active_surface) and not active_stroke_tool.is_empty():
+		active_surface.end_work_stroke(active_stroke_tool)
+	active_surface = null
+	active_stroke_tool = ""
 
 func _process(delta: float) -> void:
 	if working:
@@ -99,18 +109,25 @@ func _unhandled_input(event: InputEvent) -> void:
 func work() -> void:
 	ray.force_raycast_update()
 	if not ray.is_colliding():
+		_end_active_stroke()
 		message = "Нет поверхности в зоне работы."
 		_update_hud()
 		return
 	var target := ray.get_collider()
 	if target is DemolitionSurface:
 		var tool: Dictionary = ToolSystemScript.get_tool(selected_tool)
+		var tool_id := String(tool.id)
+		if active_surface != target or active_stroke_tool != tool_id:
+			_end_active_stroke()
+			active_surface = target
+			active_stroke_tool = tool_id
 		var local_point: Vector3 = target.to_local(ray.get_collision_point())
-		var result: Dictionary = target.apply_work_at(String(tool.id), float(tool.power) * 0.115, local_point)
+		var result: Dictionary = target.apply_work_at(tool_id, float(tool.power) * 0.115, local_point)
 		message = String(result.message)
 		if tool_visual:
 			tool_visual.play_use()
 	else:
+		_end_active_stroke()
 		message = "Этот объект пока нельзя обрабатывать."
 	_update_hud()
 
