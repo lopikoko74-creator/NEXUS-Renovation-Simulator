@@ -18,14 +18,19 @@
 - [x] First-person procedural models and use animations for all eight tools
 - [x] Hold-to-work interaction with visible surface marks and rotary-hammer impact marks
 - [x] Window opening with a simple exterior city view
+- [x] Detailed multi-part first-person models for hammer, rotary hammer, roller, brush, sanding block, trowel and putty knife
+- [x] Continuous surface-following stroke meshes for scraper, trowel, putty knife, roller, brush and sanding block
+- [x] Recessed impact mesh overlays for rotary-hammer strikes
+- [ ] Physical material removal, persistent surface deformation and debris simulation
+- [ ] Physical-device Android performance and touch-control verification
 
 ## Milestone 0.2 — renovation loop
 - [x] Integrate MIT Home Builder editor addon for measured walls, floors, openings, stairs, roofs and resize gizmos
 - [ ] Connect generated construction geometry to NEXUS demolition/material systems and player-facing apartment editing with undo/redo
 - [ ] Separate demolition objects: wallpaper, skirting, doors, tile and flooring
 - [ ] Tool wear, durability, consumables and inventory
-- [ ] Physically continuous tool strokes, material displacement depth and dust/debris/sound feedback
-- [ ] Save/load apartment state
+- [ ] Dust, debris and sound feedback
+- [ ] Save/load apartment surface work state
 
 ## Milestone 0.3 — construction
 - [ ] Electrical routes, sockets, switches and lighting
